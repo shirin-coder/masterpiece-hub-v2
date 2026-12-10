@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Dashboard | Masterpiece</title>
+  <style>
+    :root{--ink:#172033;--muted:#68738a;--line:#e4e9f1;--bg:#f5f7fb;--purple:#5b4bdb;--green:#14845c;--amber:#a76008}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:18px clamp(18px,4vw,52px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+    .brand{font-weight:800;font-size:20px;letter-spacing:-.5px}.brand span{color:var(--purple)}a{color:var(--purple);text-decoration:none}.btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--purple);color:white}.btn.secondary{background:#edf0f8;color:var(--ink)}
+    main{max-width:1240px;margin:32px auto;padding:0 20px 50px}.eyebrow{text-transform:uppercase;letter-spacing:1.6px;color:var(--purple);font-size:11px;font-weight:800;margin:0 0 5px}h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.2px;margin:0}h2{font-size:18px;margin:0 0 16px}.sub{color:var(--muted);margin:8px 0 25px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:22px 0 26px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 4px 18px #17203305}.metric{font-size:32px;font-weight:800;letter-spacing:-1px;margin-top:9px}.metric-label{font-size:13px;color:var(--muted)}.panel{margin-top:18px;overflow:hidden}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:12px 14px;border-top:1px solid var(--line);font-size:13px;white-space:nowrap}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px;background:#fbfcfe}.pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#eef1f7;color:#526079}.pill.active{background:#e4f7ee;color:var(--green)}.pill.pending{background:#fff1d9;color:var(--amber)}.pill.accepted{background:#eae8ff;color:var(--purple)}.empty{color:var(--muted);padding:20px 4px}.notice{padding:15px 17px;background:#fff1d9;color:#7b4b08;border:1px solid #f4d69d;border-radius:12px;margin:20px 0}.hidden{display:none!important}.small{font-size:12px;color:var(--muted)}
+    @media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:460px){.cards{grid-template-columns:1fr}.card{padding:16px}}
+  </style>
+</head>
+<body>
+<header><div class="brand">Masterpiece<span>.</span> Admin</div><div style="display:flex;gap:10px"><a class="btn secondary" href="/">Back to website</a><button class="btn" id="refreshBtn">Refresh data</button></div></header>
+<main>
+  <p class="eyebrow">Management overview</p><h1>Admin Dashboard</h1><p class="sub">Monitor registered members, login activity, and ongoing skill exchanges.</p>
+  <div id="notice" class="notice hidden"></div>
+  <div id="dashboard" class="hidden">
+    <section class="cards">
+      <div class="card"><div class="metric-label">Total registered users</div><div class="metric" id="totalUsers">—</div><div class="small">Accounts stored in backend</div></div>
+      <div class="card"><div class="metric-label">Active login sessions</div><div class="metric" id="activeSessions">—</div><div class="small">Current server sessions</div></div>
+      <div class="card"><div class="metric-label">Login history records</div><div class="metric" id="historyCount">—</div><div class="small">Most recent 100 shown below</div></div>
+      <div class="card"><div class="metric-label">Active skill exchanges</div><div class="metric" id="activeExchangesCount">—</div><div class="small">Pending or accepted requests</div></div>
+    </section>
+    <section class="panel"><div class="panel-head"><h2>Registered users</h2><span class="small">Includes last login time</span></div><div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Account created</th><th>Last login</th><th>Session</th></tr></thead><tbody id="usersRows"></tbody></table></div></section>
+    <section class="panel"><div class="panel-head"><h2>User login history</h2><span class="small">Newest first</span></div><div class="scroll"><table><thead><tr><th>User</th><th>Email</th><th>Login time</th><th>Logout time</th><th>Status</th></tr></thead><tbody id="historyRows"></tbody></table></div></section>
+    <section class="panel"><div class="panel-head"><h2>Active skill-exchange requests</h2><span class="small">Pending and accepted</span></div><div class="scroll"><table><thead><tr><th>Skill</th><th>Requested by</th><th>Request sent to</th><th>Created</th><th>Status</th></tr></thead><tbody id="exchangeRows"></tbody></table></div></section>
+    <p class="small" style="margin-top:18px">Times are displayed in your browser's local time. Active sessions are stored in the database and survive restarts; login history is saved in the database.</p>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function date(value){if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleString();}
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function rowEmpty(cols,msg){return `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`;}
+async function load(){const notice=$('notice');notice.classList.add('hidden');$('dashboard').classList.add('hidden');try{const res=await fetch('/api/admin/dashboard',{credentials:'same-origin',cache:'no-store'});const data=await res.json();if(!res.ok)throw new Error(data.error||'Could not load dashboard.');
+$('totalUsers').textContent=data.summary.totalUsers;$('activeSessions').textContent=data.summary.activeSessions;$('historyCount').textContent=data.summary.loginHistoryCount;$('activeExchangesCount').textContent=data.summary.activeExchanges;
+$('usersRows').innerHTML=data.users.length?data.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(date(u.createdAt))}</td><td>${esc(date(u.lastLoginAt))}</td><td><span class="pill ${u.active?'active':''}">${u.active?'Active':'Offline'}</span></td></tr>`).join(''):rowEmpty(5,'No users registered yet.');
+$('historyRows').innerHTML=data.loginHistory.length?data.loginHistory.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.email)}</td><td>${esc(date(s.loginAt))}</td><td>${esc(date(s.logoutAt))}</td><td><span class="pill ${s.status==='active'?'active':''}">${esc(s.status)}</span></td></tr>`).join(''):rowEmpty(5,'No login history yet.');
+$('exchangeRows').innerHTML=data.activeExchanges.length?data.activeExchanges.map(x=>`<tr><td>${esc(x.skill)}</td><td>${esc(x.from.name)}<br><span class="small">${esc(x.from.email)}</span></td><td>${esc(x.to.name)}<br><span class="small">${esc(x.to.email)}</span></td><td>${esc(date(x.createdAt))}</td><td><span class="pill ${esc(x.status)}">${esc(x.status)}</span></td></tr>`).join(''):rowEmpty(5,'No active skill-exchange requests.');
+$('dashboard').classList.remove('hidden');}catch(e){notice.textContent=e.message;notice.classList.remove('hidden');}}
+$('refreshBtn').addEventListener('click',load);load();
+</script>
+</body></html>

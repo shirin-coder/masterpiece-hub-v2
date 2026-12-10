@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masterpiece Trade & Barter Hub</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="navbar">
+  <a class="logo" href="#home" onclick="goHome(); return false;">✦ Masterpiece</a>
+  <nav>
+    <a href="#home" onclick="goHome(); return false;">Home</a>
+    <a href="#skills" onclick="showPublicSection('skills'); return false;">Skills</a>
+    <a href="#matches" onclick="showPublicSection('matches'); return false;">Matches</a>
+    <a href="#dashboard" onclick="requireLogin(); return false;">Dashboard</a>
+  </nav>
+  <div class="nav-buttons" id="navButtons">
+    <button class="login-btn" onclick="openAuth('login')">Log In</button>
+    <button class="signup-btn" onclick="openAuth('register')">Get Started</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="small-title">✦ SKILL EXCHANGE COMMUNITY</div>
+    <h1>Exchange Skills. <span>Not Money.</span></h1>
+    <p>Share what you know, learn what you love, and connect with people through the power of skill and time exchange.</p>
+    <div class="hero-buttons">
+      <button class="primary-btn" onclick="openAuth('register')">Start Exchanging →</button>
+      <button class="secondary-btn" onclick="document.querySelector('#skills').scrollIntoView({behavior:'smooth'})">Explore Skills</button>
+    </div>
+    <div class="hero-info">
+      <div><strong>100%</strong><span>Money Free</span></div>
+      <div><strong>1 Hour</strong><span>= 1 Credit</span></div>
+      <div><strong>∞</strong><span>Skills to Learn</span></div>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="floating-card card-one"><div class="avatar purple">JD</div><div><strong>Jane Doe</strong><p>Can teach Photoshop</p></div><span class="online"></span></div>
+    <div class="exchange-icon">⇄</div>
+    <div class="floating-card card-two"><div class="avatar blue">MR</div><div><strong>Mike Rahman</strong><p>Can teach JavaScript</p></div><span class="online"></span></div>
+    <div class="match-badge"><span>✓</span> Perfect Match <small>95% compatible</small></div>
+  </div>
+</section>
+
+<section class="section" id="how-it-works">
+  <div class="section-heading"><p class="section-label">HOW IT WORKS</p><h2>Learn. Teach. <span>Exchange.</span></h2><p>Getting started is simple. Turn your knowledge into opportunities to learn something new.</p></div>
+  <div class="steps">
+    <div class="step"><div class="step-number">01</div><div class="step-icon">👤</div><h3>Create Your Profile</h3><p>Tell the community what you know and what you want to learn.</p></div>
+    <div class="step"><div class="step-number">02</div><div class="step-icon">🔍</div><h3>Find Your Match</h3><p>Discover people who complement your skills.</p></div>
+    <div class="step"><div class="step-number">03</div><div class="step-icon">🤝</div><h3>Exchange Skills</h3><p>Teach what you know and earn time credits.</p></div>
+    <div class="step"><div class="step-number">04</div><div class="step-icon">🚀</div><h3>Keep Learning</h3><p>Spend your credits learning from someone else.</p></div>
+  </div>
+</section>
+
+<section class="skills-section" id="skills">
+  <div class="section-heading"><p class="section-label">EXPLORE SKILLS</p><h2>Something to <span>Teach.</span> Something to Learn.</h2><p>Choose skills to build your exchange profile.</p></div>
+  <div class="skill-grid" id="publicSkills"></div>
+</section>
+
+<section class="match-section" id="matches">
+  <div class="match-content">
+    <p class="section-label">SMART MATCH FINDER</p>
+    <h2>Find someone who has <span>what you need.</span></h2>
+    <p>Create an account, choose teaching and learning skills, and get matches based on complementary skills.</p>
+    <button class="primary-btn" onclick="requireLogin()">Find My Matches →</button>
+  </div>
+  <div class="match-panel" id="publicMatchPreview"></div>
+</section>
+
+<section class="credit-section">
+  <div class="credit-card">
+    <div class="credit-left"><p class="section-label">TIME CREDITS</p><h2>Your time is <span>your currency.</span></h2><p>Every completed hour you teach earns one Time Credit. Use credits for learning sessions.</p>
+      <div class="credit-example"><div><strong>1 Hour</strong><span>Teaching</span></div><div class="credit-arrow">→</div><div><strong>+1</strong><span>Time Credit</span></div><div class="credit-arrow">→</div><div><strong>1 Hour</strong><span>Learning</span></div></div>
+    </div>
+    <div class="wallet"><p>DEMO WALLET</p><div class="wallet-number">1 = 1</div><span>HOUR = CREDIT</span><hr><p class="muted">Credits are transferred only after a session is marked completed.</p></div>
+  </div>
+</section>
+
+<section class="cta">
+  <p class="section-label">READY TO START?</p><h2>Your next skill could be <span>one conversation away.</span></h2><p>Create a free account and build your first skill exchange profile.</p><button class="primary-btn" onclick="openAuth('register')">Create Free Account →</button>
+</section>
+
+<section class="app-section hidden" id="dashboard">
+  <div class="app-container">
+    <div class="dashboard-head"><div><p class="section-label">YOUR WORKSPACE</p><h2 id="welcomeTitle">Dashboard</h2></div><button class="secondary-btn" onclick="logout()">Log Out</button></div>
+    <div class="dashboard-grid">
+      <aside class="side-card">
+        <div class="profile-mini"><div class="big-avatar purple" id="dashAvatar">U</div><h3 id="dashName">User</h3><p id="dashEmail"></p></div>
+        <button class="side-btn active" onclick="showPanel('overview')">Overview</button>
+        <button class="side-btn" onclick="showPanel('profile')">My Profile</button>
+        <button class="side-btn" onclick="showPanel('skillsPanel')">My Skills</button>
+        <button class="side-btn" onclick="showPanel('assessmentsPanel')">Assessments</button>
+        <button class="side-btn" onclick="showPanel('playgroundPanel')">Code Lab</button>
+        <button class="side-btn" onclick="showPanel('matchesPanel')">Matches</button>
+        <button class="side-btn" onclick="showPanel('communityPanel')">Community</button>
+        <button class="side-btn" onclick="showPanel('sessionsPanel')">Sessions</button>
+        <button class="side-btn" onclick="showPanel('messagesPanel')">Messages</button>
+        <button class="side-btn" onclick="showPanel('walletPanel')">Time Wallet</button>
+      </aside>
+
+      <div class="dashboard-main">
+        <div id="overview" class="dash-panel"></div>
+        <div id="profile" class="dash-panel hidden"></div>
+        <div id="skillsPanel" class="dash-panel hidden"></div>
+        <div id="assessmentsPanel" class="dash-panel hidden"></div>
+        <div id="playgroundPanel" class="dash-panel hidden"></div>
+        <div id="matchesPanel" class="dash-panel hidden"></div>
+        <div id="communityPanel" class="dash-panel hidden"></div>
+        <div id="sessionsPanel" class="dash-panel hidden"></div>
+        <div id="messagesPanel" class="dash-panel hidden"></div>
+        <div id="walletPanel" class="dash-panel hidden"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="footer-logo">✦ Masterpiece</div><p>A community where knowledge has value, not a price.</p><div class="footer-links"><a href="#home">Home</a><a href="#skills">Skills</a><a href="#matches">Matches</a></div><p class="copyright">© 2026 Masterpiece Trade & Barter Hub</p><p class="copyright" id="backendStatus">Backend API: checking...</p></footer>
+
+<div class="modal hidden" id="authModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeAuth()">×</button>
+    <div class="auth-tabs"><button id="loginTab" onclick="switchAuth('login')">Log In</button><button id="registerTab" onclick="switchAuth('register')">Create Account</button></div>
+    <form id="loginForm">
+      <h2>Welcome back</h2><p class="muted">Log in to continue your skill exchange.</p>
+      <label>Email</label><input id="loginEmail" type="email" required>
+      <label>Password</label><input id="loginPassword" type="password" required>
+      <p class="forgot-row"><button type="button" class="link-btn" id="forgotLink">Forgot password?</button></p>
+      <button class="primary-btn full" type="submit">Log In</button>
+      <p id="loginInfo" class="success"></p>
+      <p id="loginError" class="error"></p>
+    </form>
+    <form id="forgotForm" class="hidden" novalidate>
+      <h2>Forgot your password?</h2><p class="muted">Enter your account email and we will send you a 6-digit code to choose a new password.</p>
+      <label>Email</label><input id="forgotEmail" type="email" autocomplete="email" required>
+      <button class="primary-btn full" type="submit">Send reset code</button>
+      <p id="forgotError" class="error"></p>
+      <p class="forgot-row"><button type="button" class="link-btn" data-back-login>← Back to log in</button></p>
+    </form>
+    <form id="resetForm" class="hidden" novalidate>
+      <h2>Choose a new password</h2><p class="muted" id="resetInfo"></p>
+      <label>6-digit code</label><input id="resetCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+      <label>New password</label><input id="resetPassword" type="password" autocomplete="new-password">
+      <p class="muted" style="font-size:12px;margin:4px 0 0">At least 8 characters, with one capital letter and one number.</p>
+      <label>Confirm new password</label><input id="resetPassword2" type="password" autocomplete="new-password">
+      <button class="primary-btn full" type="submit">Reset password</button>
+      <p id="resetError" class="error"></p>
+      <button type="button" class="secondary-btn full" id="resetResendBtn">Resend code</button>
+      <p class="forgot-row"><button type="button" class="link-btn" data-back-login>← Back to log in</button></p>
+    </form>
+    <form id="registerForm" class="hidden" novalidate>
+      <h2>Create your account</h2><p class="muted">Start with a profile, then choose your skills.</p>
+      <label>Full name</label><input id="regName" required>
+      <p class="field-error" id="regNameError"></p>
+      <label>Email</label><input id="regEmail" type="email" required>
+      <p class="field-error" id="regEmailError"></p>
+      <label>Password</label><input id="regPassword" type="password" minlength="8" pattern="(?=.*[A-Z])(?=.*[0-9]).{8,}" title="Use at least 8 characters, including one capital letter and one number." autocomplete="new-password" required>
+      <p class="field-error" id="regPasswordError"></p>
+      <label>Location</label><input id="regLocation" placeholder="e.g. Sylhet, Bangladesh" required>
+      <p class="field-error" id="regLocationError"></p>
+      <label>Short bio</label><textarea id="regBio" rows="3" placeholder="Tell people what you do..." required></textarea>
+      <p class="field-error" id="regBioError"></p>
+      <button class="primary-btn full" type="submit">Create Account</button>
+      <p id="registerError" class="error"></p>
+    </form>
+    <form id="verifyForm" class="hidden" novalidate>
+      <h2>Verify your email</h2><p class="muted" id="verifyInfo">Enter the 6-digit code we sent to your email.</p>
+      <label>Verification code</label><input id="verifyCode" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" required>
+      <button class="primary-btn full" type="submit">Verify &amp; Continue</button>
+      <button class="secondary-btn full" type="button" id="resendCodeBtn" style="margin-top:10px">Resend code</button>
+      <p id="verifyError" class="error"></p>
+    </form>
+  </div>
+</div>
+
+<div class="modal hidden" id="skillModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeSkillModal()">×</button>
+    <h2>Add a skill</h2><p class="muted">Add a skill you already have or a skill you want to learn.</p>
+    <label>Choose an existing skill</label><select id="skillSelect"></select>
+    <label>Or type your own skill</label><input id="customSkill" placeholder="Example: Video Editing">
+    <label>Type</label><select id="skillType"><option value="teach">I Can Teach</option><option value="learn">I Want to Learn</option></select>
+    <button class="primary-btn full" onclick="addSkill()">Add Skill</button>
+    <p id="skillError" class="error"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="sessionModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeSessionModal()">×</button>
+    <h2>Request a learning session</h2>
+    <p class="muted" id="sessionTarget"></p>
+    <label>Skill</label><select id="sessionSkill"></select>
+    <label>Date</label><input id="sessionDate" type="date">
+    <label>Time</label><input id="sessionTime" type="time">
+    <label>Duration</label><select id="sessionDuration"><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option></select>
+    <button class="primary-btn full" onclick="requestSession()">Send Request</button>
+    <p id="sessionError" class="error"></p>
+  </div>
+</div>
+
+<div class="modal hidden" id="profileModal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeProfileModal()">×</button>
+    <div id="profileModalBody"></div>
+  </div>
+</div>
+
+<div class="modal hidden" id="assessmentModal">
+  <div class="modal-card assessment-card">
+    <div class="quiz-watermark" id="quizWatermark" aria-hidden="true"></div>
+    <button class="close-btn hidden" id="assessmentCloseBtn" onclick="cancelQuiz()">×</button>
+    <p class="quiz-security-note">Questions are watermarked with your name, email and a timestamp, and tab switches, copy/paste attempts, and Windows PrintScreen presses are logged as integrity signals below. Screenshots can't be fully prevented or reliably detected from a browser (this includes phone photos and Mac screenshot shortcuts) — the watermark exists so a leaked screenshot can still be traced back to who took it.</p>
+    <div id="assessmentBody"></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+<script src="js/common.js"></script>
+<script src="js/runner.js"></script>
+<script src="js/quiz-guard.js"></script>
+<script src="js/app-core.js"></script>
+<script src="js/app-assess.js"></script>
+<script src="js/app-social.js"></script>
+
+</body>
+</html>
