@@ -68,6 +68,7 @@ function getTransporter() {
 
 function explain(err) {
   const msg = String(err && (err.response || err.message) || err);
+  if (msg.startsWith('Brevo ') || msg.startsWith('MAIL_FROM')) return msg;
   if (err && (err.code === 'EAUTH' || /535|Username and Password not accepted|Invalid login/i.test(msg)))
     return 'Gmail rejected the login. EMAIL_PASS must be a 16-character Google "App Password" (2-Step Verification must be ON), not your normal Gmail password.';
   if (err && (err.code === 'ETIMEDOUT' || err.code === 'ECONNECTION' || err.code === 'ESOCKET' || err.code === 'ECONNREFUSED'))
@@ -153,7 +154,7 @@ async function sendViaBrevo(to, code, kind) {
   return info;
 }
 
-async function sendCodeEmail(to, code, kind = 'verify') {
+async function deliverCodeEmail(to, code, kind) {
   if (brevoKey()) {
     if (!process.env.MAIL_FROM) throw new Error('MAIL_FROM is required with BREVO_API_KEY');
     const delays = [0, 2000, 6000];
@@ -191,6 +192,28 @@ async function sendCodeEmail(to, code, kind = 'verify') {
   throw lastErr;
 }
 
+// Remember the last result so /api/health can show why emails fail (no addresses, codes or keys).
+const status = { lastSentAt: null, lastError: null, lastErrorAt: null };
+const hidePrivate = text => String(text)
+  .replace(/[^\s@<>]+@[^\s@<>]+/g, '[email]')
+  .replace(/\b\d{1,3}(\.\d{1,3}){3}\b/g, '[ip]')
+  .slice(0, 300);
+async function sendCodeEmail(to, code, kind = 'verify') {
+  try {
+    const info = await deliverCodeEmail(to, code, kind);
+    if (!info || !info.simulated) Object.assign(status, { lastSentAt: new Date(), lastError: null, lastErrorAt: null });
+    return info;
+  } catch (err) {
+    Object.assign(status, { lastError: hidePrivate(explain(err)), lastErrorAt: new Date() });
+    throw err;
+  }
+}
+const emailStatus = () => ({
+  provider: brevoKey() ? 'brevo' : getTransporter() ? 'smtp' : 'not configured',
+  senderSet: !!(process.env.MAIL_FROM || readConfig().user),
+  ...status,
+});
+
 // Fire-and-forget: returns immediately so the HTTP request is never blocked.
 const sendVerificationEmail = (to, code) => sendCodeEmail(to, code, 'verify');
 const sendPasswordResetEmail = (to, code) => sendCodeEmail(to, code, 'reset');
@@ -201,4 +224,4 @@ function queuePasswordResetEmail(to, code) {
   sendPasswordResetEmail(to, code).catch(() => {});
 }
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail, queueVerificationEmail, queuePasswordResetEmail, verifyEmailSetup };
+module.exports = { sendVerificationEmail, sendPasswordResetEmail, queueVerificationEmail, queuePasswordResetEmail, verifyEmailSetup, emailStatus };

@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const mongoose = require('mongoose');
 const { promisify } = require('node:util');
-const { queueVerificationEmail, queuePasswordResetEmail, verifyEmailSetup } = require('./utils/sendEmail');
+const { queueVerificationEmail, queuePasswordResetEmail, verifyEmailSetup, emailStatus } = require('./utils/sendEmail');
 const registerRoutes = require('./server/routes');
 const assessment = require('./server/assessment');
 const scrypt = promisify(crypto.scrypt); // async: does not freeze the server while hashing
@@ -137,7 +137,7 @@ const admin = (req, res, next) => req.user.email === ADMIN_EMAIL ? next() : res.
 const balanceOf = async userId => (await Transaction.find({ userId })).reduce((s, t) => s + t.amount, 0);
 
 /* ---------------- Public routes ---------------- */
-app.get('/api/health', (req, res) => res.json({ ok: true, message: 'Masterpiece backend is running', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' }));
+app.get('/api/health', (req, res) => res.json({ ok: true, message: 'Masterpiece backend is running', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', email: emailStatus() }));
 
 app.get('/api/stats', wrap(async (req, res) => {
   const users = await User.find({}, 'skills');
